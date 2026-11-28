@@ -308,6 +308,8 @@ h2 em .ch:nth-child(3n+1){animation-name:twinkleA}
 #vlayer video{transition:transform .2s linear;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;-webkit-mask-image:radial-gradient(ellipse at center,#000 65%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 65%,transparent 100%)}
 #promise .vow{background:linear-gradient(180deg,rgba(34,22,11,.62),rgba(12,7,3,.2));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+.vswitch{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--cream);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vswitch:hover{border-color:var(--gold-hi);color:var(--gold-hi)}
 </style>
 
 <div id="loader"><div class="ld"><img class="ld-logo" src="logo.jpg" alt="Churn Story" width="900" height="591"><p>Once upon a scoop…</p><div class="bar"><i id="ldbar"></i></div>
@@ -446,6 +448,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   </section>
 </main>
 
+<a class="vswitch" href="v2/">Version 2 →</a>
 <div id="scrim"></div>
 <aside id="bag" aria-hidden="true" aria-label="Your bag"><header><h3>Your bag</h3><button type="button" class="x" aria-label="Close bag">×</button></header><div id="baglist"></div>
 <div id="bagfoot"><form id="bagform" novalidate style="display:grid;gap:12px"><div class="row2"><div class="field"><label class="label" for="rname">Name</label><input type="text" id="rname" autocomplete="name" placeholder="Your name"></div><div class="field"><label class="label" for="rphone">Phone</label><input type="tel" id="rphone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div></div><div class="err" id="rerr" role="alert"></div><button class="btn solid" type="submit" style="justify-content:center">Reserve my keepsakes</button></form></div></aside>
