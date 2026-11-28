@@ -326,6 +326,7 @@ nav.links,#bagbtn,.vswitch{background:rgba(14,9,5,.82)!important}
 .ld-logo{border-radius:0!important;box-shadow:none!important;width:min(380px,74vw)!important;filter:drop-shadow(0 10px 40px rgba(233,184,92,.35))}
 .brand img{border-radius:0!important;box-shadow:none!important;width:46px!important;height:46px!important;animation:none!important;filter:drop-shadow(0 2px 10px rgba(233,184,92,.45))}
 footer .flogo img{border-radius:0!important;width:min(300px,70vw)!important}
+.vswitch.v3{right:calc(max(16px,env(safe-area-inset-right,0px)) + 150px)}
 </style>
 
 <div id="loader"><div class="ld"><img class="ld-logo" src="logo.png" alt="Churn Story" width="1000" height="651"><p>Once upon a scoop…</p><div class="bar"><i id="ldbar"></i></div>
@@ -465,6 +466,7 @@ footer .flogo img{border-radius:0!important;width:min(300px,70vw)!important}
 </main>
 
 <a class="vswitch" href="v2/">Version 2 →</a>
+<a class="vswitch v3" href="v3/">Version 3 →</a>
 <div id="scrim"></div>
 <aside id="bag" aria-hidden="true" aria-label="Your bag"><header><h3>Your bag</h3><button type="button" class="x" aria-label="Close bag">×</button></header><div id="baglist"></div>
 <div id="bagfoot"><form id="bagform" novalidate style="display:grid;gap:12px"><div class="row2"><div class="field"><label class="label" for="rname">Name</label><input type="text" id="rname" autocomplete="name" placeholder="Your name"></div><div class="field"><label class="label" for="rphone">Phone</label><input type="tel" id="rphone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div></div><div class="err" id="rerr" role="alert"></div><button class="btn solid" type="submit" style="justify-content:center">Reserve my keepsakes</button></form></div></aside>
