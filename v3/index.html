@@ -35,6 +35,10 @@ a{color:inherit}
 .hint{left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:700 11px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mist);opacity:.8}
 .back{right:max(22px,env(safe-area-inset-right,0px));top:calc(82px + env(safe-area-inset-top,0px));font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mist);border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:rgba(10,7,4,.6)}
 .back:hover{color:var(--gold-hi)}
+.tsw{top:calc(26px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;border:1px solid var(--line);border-radius:999px;background:rgba(10,7,4,.75);padding:4px}
+.tsw button{all:unset;cursor:pointer;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;border-radius:999px;color:var(--mist)}
+.tsw button[aria-pressed="true"]{background:var(--gold);color:#1a1206}
+@media (max-width:760px){.tsw{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:760px){.menu{display:none}.logo img{width:110px}.counter b{font-size:44px}.pill i{width:18px}.pill a{padding:9px 11px;font-size:11px}}
 /* card detail */
 #scrim{position:fixed;inset:0;z-index:40;background:rgba(5,3,1,.6);opacity:0;pointer-events:none;transition:opacity .4s}
@@ -73,6 +77,7 @@ a{color:inherit}
 <a class="ui logo" href="../" aria-label="Churn Story home"><img src="../logo.png" alt="Churn Story" width="1000" height="651"></a>
 <nav class="ui pill" aria-label="Main"><a href="../">Story</a><i></i><a href="../#book" class="cta">Book</a></nav>
 <a class="ui back" href="../v2/">← Version 2</a>
+<div class="ui tsw" role="group" aria-label="Choose the tower"><button type="button" data-k="par" aria-pressed="true">Parlour tower</button><button type="button" data-k="wiz" aria-pressed="false">Wizard tower</button></div>
 <div class="ui menu" id="menu"><h2>What are you craving?</h2></div>
 <div class="ui counter" aria-live="polite"><b id="cnum">01</b><span id="cname">Churn Story</span></div>
 <div class="ui hint">Scroll · click a card</div>
@@ -122,7 +127,7 @@ det.querySelector('.x').onclick=closeCard; scrim.onclick=closeCard; addEventList
 const lc=document.getElementById('lcount'), openB=document.getElementById('open'); let sceneReady=false, assetsReady=false;
 function tryReady(){ if(sceneReady&&assetsReady){ lc.textContent='100'; openB.textContent='Open now'; openB.classList.add('go'); openB.focus({preventScroll:true}); } }
 openB.onclick=()=>{ document.getElementById('loader').classList.add('done'); window.FX&&FX.fireworks(['#ffdc94','#fff3cf','#e9b85c']); };
-(async()=>{ const list=[...new Set(CARDS.map(c=>c.img))].concat(['papa-churn','vanille','bruno','pizzo','berry','praline','caramel'].map(n=>'../flyers/'+n+'.png')); let done=0;
+(async()=>{ const list=[...new Set(CARDS.map(c=>c.img))].concat(['wiz','par'].flatMap(k=>['top','mid','base'].map(p=>'../towers/'+k+'-'+p+'.png'))).concat(['papa-churn','vanille','bruno','pizzo','berry','praline','caramel'].map(n=>'../flyers/'+n+'.png')); let done=0;
   await Promise.all(list.map(src=>new Promise(r=>{ const im=new Image(); im.onload=im.onerror=()=>{ done++; lc.textContent=Math.round(done/list.length*100); r(); }; im.src=src; })));
   assetsReady=true; tryReady(); })();
 
@@ -169,7 +174,7 @@ const shards=new THREE.InstancedMesh(shardGeo,shardMat,SH);
   for(let i=0;i<SH;i++){ const strand=i%2, t=i/SH, y=TOP-(TOP-BOT)*t+(Math.random()-.5)*.3, a=y*.9+strand*Math.PI+(Math.random()-.5)*.6, r=.55+Math.random()*.55;
     p.set(Math.cos(a)*r,y,Math.sin(a)*r); e.set(Math.random()*3,Math.random()*3,Math.random()*3); q.setFromEuler(e); const k=.12+Math.random()*.32; s.set(k*.55,k*1.6,k*.35); m.compose(p,q,s); shards.setMatrixAt(i,m); hue[i]=Math.random(); }
   shardGeo.setAttribute('aHue',new THREE.InstancedBufferAttribute(hue,1)); })();
-spine.add(shards);
+/* crystal column replaced by the tower */
 // golden ribbons and an inner light
 const ribbonMats=[];
 function ribbon(off,col,rad,R){ const pts=[]; for(let i=0;i<=700;i++){ const t=i/700,y=TOP-(TOP-BOT)*t,a=y*.75+off; pts.push(new THREE.Vector3(Math.cos(a)*R,y,Math.sin(a)*R)); }
@@ -177,8 +182,23 @@ function ribbon(off,col,rad,R){ const pts=[]; for(let i=0;i<=700;i++){ const t=i
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec2 vUv;uniform float uTime;uniform vec3 uCol;void main(){float s=fract(vUv.x*50.-uTime*.5);float b=smoothstep(0.,.2,s)*smoothstep(1.,.4,s);gl_FragColor=vec4(mix(uCol,vec3(1.,.96,.88),b*.5),.1+b*.7);}'});
   ribbonMats.push(m); spine.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),1800,rad,6),m)); }
-ribbon(0,0xffb84a,.025,1.35); ribbon(Math.PI,0xfff0cc,.016,1.6); ribbon(Math.PI*.5,0xb69bff,.012,1.9);
-const core=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,TOP-BOT,24,1,true),new THREE.MeshBasicMaterial({color:0xffc870,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false})); core.position.y=(TOP+BOT)/2; spine.add(core);
+ribbon(0,0xffb84a,.025,1.75); ribbon(Math.PI,0xfff0cc,.016,2.05); ribbon(Math.PI*.5,0xb69bff,.012,2.35);
+
+
+/* the tower: top + seamless middle + base, always facing the viewer */
+const TOWERS={"wiz": {"top": {"asp": 0.6725043782837128, "frac": 0.2786458333333333}, "mid": {"asp": 0.7324749642346209, "frac": 0.33}, "base": {"asp": 0.6725043782837128, "frac": 0.34375}, "shaft": 1.05}, "par": {"top": {"asp": 0.6707423580786026, "frac": 0.62890625}, "mid": {"asp": 0.7324749642346209, "frac": 0.669921875}, "base": {"asp": 0.7000911577028259, "frac": 0.72265625}, "shaft": 1.75}};
+const tower=new THREE.Group(); scene.add(tower);
+let towerKind=(new URLSearchParams(location.search).get('tower')==='wizard')?'wiz':'par';
+function buildTower(k){ towerKind=k; while(tower.children.length){ const c=tower.children.pop(); c.geometry&&c.geometry.dispose(); if(c.material){ c.material.map&&c.material.map.dispose(); c.material.dispose(); } }
+  const T=TOWERS[k], S=T.shaft, TOPY=-1.1, BASEY=(N-1)*STEP_Y-2.5;
+  const mat=(file,rep)=>{ const tx=loader.load('../towers/'+k+'-'+file+'.png'); tx.encoding=THREE.sRGBEncoding; if(rep){ tx.wrapT=THREE.RepeatWrapping; tx.repeat.set(1,rep); } else { tx.minFilter=THREE.LinearFilter; tx.generateMipmaps=false; }
+    return new THREE.MeshBasicMaterial({map:tx,alphaTest:.42,side:THREE.DoubleSide,toneMapped:false}); };
+  const mw=S/T.mid.frac, mh=mw/T.mid.asp, L=TOPY-BASEY;
+  const mid=new THREE.Mesh(new THREE.PlaneGeometry(mw,L),mat('mid',L/mh)); mid.position.y=(TOPY+BASEY)/2; tower.add(mid);
+  const tw=S/T.top.frac, th=tw/T.top.asp; const top=new THREE.Mesh(new THREE.PlaneGeometry(tw,th),mat('top')); top.position.set(0,TOPY+th/2-th*.015,.02); tower.add(top);
+  const bw=S/T.base.frac, bh=bw/T.base.asp; const base=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),mat('base')); base.position.set(0,BASEY-bh/2+bh*.015,.02); tower.add(base);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:k==='par'?0xffb050:0xffc070,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false})); glow.scale.set(S*5,S*7,1); glow.position.z=-.6; glow.userData.follow=true; tower.add(glow);
+  document.querySelectorAll('.tsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k)); }
 
 /* flavour clusters drifting around the spine (berries, pistachios, vanilla flowers, chocolate, caramel) */
 const clusterMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uPix:{value:renderer.getPixelRatio()}},
@@ -200,6 +220,8 @@ const dust=(function(){ const n=MOBILE()?600:1200,p=new Float32Array(n*3); for(l
 /* the cards on the spiral */
 const STEP_A=.82, STEP_Y=-2.7, RAD=3.9, CW=MOBILE()?3:3.4, CH=CW*9/16;
 const loader=new THREE.TextureLoader();
+buildTower(towerKind);
+document.querySelectorAll('.tsw button').forEach(b=>b.addEventListener('click',()=>{ buildTower(b.dataset.k); window.FX&&FX.whoosh&&FX.whoosh(); }));
 function titleTex(c){ const cv=document.createElement('canvas'); cv.width=1024; cv.height=320; const g=cv.getContext('2d'); const t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding;
   const draw=()=>{ g.clearRect(0,0,1024,320); const gr=g.createLinearGradient(0,0,0,320); gr.addColorStop(0,'rgba(8,5,3,0)'); gr.addColorStop(1,'rgba(8,5,3,.88)'); g.fillStyle=gr; g.fillRect(0,0,1024,320);
     g.fillStyle=c.f?c.f.color:'#e9b85c'; g.font='700 26px "Space Mono", monospace'; g.fillText(c.k.toUpperCase(),48,196);
@@ -254,6 +276,7 @@ function frame(){ const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
   camera.position.set(cp.x+smx*.45,cp.y+smy*.3,cp.z); camera.lookAt(cl);
   sky.position.copy(camera.position); skyMat.uniforms.uTime.value=t; skyMat.uniforms.uY.value=cy;
   keyL.position.set(camera.position.x+5,cy+8,camera.position.z+4); keyL.target.position.set(0,cy,0);
+  tower.rotation.y=Math.atan2(camera.position.x,camera.position.z); tower.children.forEach(c=>{ if(c.userData.follow){ c.position.y=cy+.3; c.material.opacity=.3+Math.sin(t*1.5)*.06; } });
   spine.rotation.y+=dt*(RM?0:.18+Math.min(vel,80)*.006); shardMat.uniforms.uTime.value=t; ribbonMats.forEach(m=>m.uniforms.uTime.value=t); clusterMat.uniforms.uTime.value=t; dust.rotation.y-=dt*.04;
   cards.forEach((k,i)=>{ const d=Math.abs(ss-i); const act=Math.max(0,1-d*1.5); k.act+=(act-k.act)*.1; k.hov+=((hovered===i?1:0)-k.hov)*.12;
     const u=k.m.material.uniforms; u.uAct.value=k.act; u.uHov.value=k.hov; u.uTime.value=t; k.g.scale.setScalar(1+k.act*.1+k.hov*.05); k.halo.material.opacity=k.act*.3+k.hov*.2; pump(k,d<.9); });
