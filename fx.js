@@ -3,7 +3,7 @@
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const cv = document.getElementById('fx'); const ctx = cv.getContext('2d');
-let W=0,H=0,DPR=Math.min(devicePixelRatio||1,2);
+let W=0,H=0,DPR=1;
 function size(){ W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
 size(); addEventListener('resize',size);
 
@@ -27,7 +27,7 @@ let scrollV=0,lastS=scrollY; addEventListener('scroll',()=>{ scrollV+=scrollY-la
 
 /* fireflies */
 const FCOL=['#ffd27a','#fff0b8','#ffbe62','#ffe4a6','#ffcf8a','#c7a6ff','#b8f06a','#ff9a7a'];
-const NF = RM?14:(COARSE?36:72);
+const NF = RM?6:(COARSE?10:18);
 const flies=[];
 for(let i=0;i<NF;i++) flies.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*6.28,s:.35+Math.random()*.8,ph:Math.random()*6.28,c:FCOL[i%FCOL.length],dir:Math.random()<.5?-1:1,r0:50+Math.random()*120,tr:[],z:.5+Math.random()*.8});
 const trail=[], sparks=[], rings=[];
@@ -53,7 +53,7 @@ function frame(t){
       if(d<R){ const k=1-d/R; vx+=(-dy/d)*170*k*f.dir; vy+=(dx/d)*170*k*f.dir; const pull=(d-f.r0)/d; vx+=dx*pull*1.6*k; vy+=dy*pull*1.6*k; } }
     f.x+=vx*dt; f.y+=vy*dt;
     if(f.x<-40){f.x=W+40;f.tr.length=0} if(f.x>W+40){f.x=-40;f.tr.length=0} if(f.y<-40){f.y=H+40;f.tr.length=0} if(f.y>H+40){f.y=-40;f.tr.length=0}
-    f.tr.push({x:f.x,y:f.y}); if(f.tr.length>(RM?4:22)) f.tr.shift();
+    f.tr.push({x:f.x,y:f.y}); if(f.tr.length>(RM?4:12)) f.tr.shift();
     const blink=.45+.55*Math.pow(.5+.5*Math.sin(now*2.2*f.s+f.ph),2);
     drawTail(f.tr,f.c,3.2*f.z,.55*blink);
     const r=(10+8*blink)*f.z; ctx.globalAlpha=blink; ctx.drawImage(sprite(f.c),f.x-r,f.y-r,r*2,r*2); ctx.globalAlpha=1;

@@ -316,6 +316,17 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 #hero .seal{background:rgba(40,22,6,.55);color:#fff1d6}
 .vswitch{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--cream);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .vswitch:hover{border-color:var(--gold-hi);color:var(--gold-hi)}
+
+/* ===== performance: calm, cheap paints (Intel-friendly) ===== */
+.grain{display:none!important}
+#fx{mix-blend-mode:normal!important}
+.glow{mix-blend-mode:normal!important;opacity:.6}
+.chapter,.flavour,.vow,#below .card,.legend-head,.seal,.scroll,nav.links,#bagbtn,.vswitch,#promise .vow,.door-picker button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav.links,#bagbtn,.vswitch{background:rgba(14,9,5,.82)!important}
+.fx>.edge{animation:none!important;opacity:.35}
+.fx.hot>.edge{animation:spinedge 2.4s linear infinite!important;opacity:1}
+.btn.solid,.seal::after,em .ch,h2 em .ch,.brand img,.count strong,.door-picker button i,.vow svg circle,.rail a.on{animation:none!important}
+.fx{will-change:auto}
 </style>
 
 <div id="loader"><div class="ld"><img class="ld-logo" src="../logo.jpg" alt="Churn Story" width="900" height="591"><div class="lcount" id="lcount">0</div><p>Once upon a scoop…</p><div class="bar"><i id="ldbar"></i></div>

@@ -310,6 +310,17 @@ h2 em .ch:nth-child(3n+1){animation-name:twinkleA}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
 .vswitch{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--cream);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .vswitch:hover{border-color:var(--gold-hi);color:var(--gold-hi)}
+
+/* ===== performance: calm, cheap paints (Intel-friendly) ===== */
+.grain{display:none!important}
+#fx{mix-blend-mode:normal!important}
+.glow{mix-blend-mode:normal!important;opacity:.6}
+.chapter,.flavour,.vow,#below .card,.legend-head,.seal,.scroll,nav.links,#bagbtn,.vswitch,#promise .vow,.door-picker button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav.links,#bagbtn,.vswitch{background:rgba(14,9,5,.82)!important}
+.fx>.edge{animation:none!important;opacity:.35}
+.fx.hot>.edge{animation:spinedge 2.4s linear infinite!important;opacity:1}
+.btn.solid,.seal::after,em .ch,h2 em .ch,.brand img,.count strong,.door-picker button i,.vow svg circle,.rail a.on{animation:none!important}
+.fx{will-change:auto}
 </style>
 
 <div id="loader"><div class="ld"><img class="ld-logo" src="logo.jpg" alt="Churn Story" width="900" height="591"><p>Once upon a scoop…</p><div class="bar"><i id="ldbar"></i></div>
@@ -667,7 +678,7 @@ if(!window.THREE){ finishLoad(); return; }
 const canvas=document.getElementById('world');
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); }catch(e){ finishLoad(); return; }
-renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE()?1.25:1.3));
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE()?1:.9));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=THREE.sRGBEncoding; renderer.autoClear=false;
 const scene=new THREE.Scene();
@@ -683,7 +694,9 @@ const SCN=ORDER.map(id=>{ const src=VIDEOS[id]; const mob=portrait();
   const poster=texLoader.load(mob?src[3]:src[2]); poster.encoding=THREE.sRGBEncoding; poster.minFilter=THREE.LinearFilter;
   const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='none';
   return {id,src,poster,v,vt:null,asp:mob?9/16:16/9,mob}; });
-function texOf(k){ if(!k.vt && k.v.readyState>=2){ k.vt=new THREE.VideoTexture(k.v); k.vt.encoding=THREE.sRGBEncoding; k.vt.minFilter=THREE.LinearFilter; } return k.vt||k.poster; }
+function texOf(k){ if(!k.vt && k.v.readyState>=2){ const tx=new THREE.Texture(k.v); tx.encoding=THREE.sRGBEncoding; tx.minFilter=THREE.LinearFilter; tx.generateMipmaps=false; tx.needsUpdate=true; k.vt=tx;
+    if(k.v.requestVideoFrameCallback){ const cb=()=>{ tx.needsUpdate=true; k.v.requestVideoFrameCallback(cb); }; k.v.requestVideoFrameCallback(cb); } else k.poll=true; }
+  if(k.poll&&k.vt&&!k.v.paused) k.vt.needsUpdate=true; return k.vt||k.poster; }
 function pump(k,on){ if(!k.v.getAttribute('src')) return; if(on){ if(k.v.preload!=='auto') k.v.preload='auto'; if(k.v.paused&&!RM){ const p=k.v.play(); p&&p.catch(()=>{}); } } else if(!k.v.paused) k.v.pause(); }
 window.PRELOAD.then(()=>SCN.forEach(k=>{ k.v.src=BLOB(k.mob?k.src[1]:k.src[0]); k.v.preload='auto'; k.v.load(); }));
 addEventListener('resize',()=>{ const mob=portrait(); SCN.forEach(k=>{ if(k.mob===mob) return; k.mob=mob; k.v.src=BLOB(mob?k.src[1]:k.src[0]); k.vt&&k.vt.dispose(); k.vt=null; k.poster=texLoader.load(mob?k.src[3]:k.src[2]); k.poster.encoding=THREE.sRGBEncoding; k.asp=mob?9/16:16/9; }); });
@@ -693,19 +706,16 @@ const bgMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:
   fragmentShader:`varying vec2 vUv;uniform sampler2D tA;uniform sampler2D tB;uniform float uP;uniform float uTime;uniform float uAsp;uniform float aA;uniform float aB;uniform vec2 uMouse;uniform float uShade;uniform float uBurst;uniform float uMob;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
   vec2 cover(vec2 uv,float va,float zoom,vec2 off){vec2 sc=uAsp>va?vec2(1.,va/uAsp):vec2(uAsp/va,1.);return (uv-.5)*sc/zoom+.5+off;}
   void main(){vec2 m=uMouse*.012;
     float t=uTime;
     vec2 ua=cover(vUv,aA,1.08+.03*sin(t*.07)+uP*.06,m+vec2(sin(t*.05),cos(t*.04))*.006);
     vec2 ub=cover(vUv,aB,1.16-uP*.08,m*1.4+vec2(cos(t*.05),sin(t*.06))*.006);
-    vec3 A=texture2D(tA,ua).rgb, B=texture2D(tB,ub).rgb;
-    float nz=fbm(vUv*vec2(uAsp,1.)*2.4+vec2(t*.03,-t*.02));
-    float th=uP*1.3-.15;
-    float mask=smoothstep(nz-.03,nz+.03,th);
-    float edge=exp(-pow((th-nz)/.035,2.))*step(.001,uP)*step(uP,.999);
-    vec3 col=mix(A,B,mask);
-    col+=vec3(1.,.66,.25)*edge*1.6+vec3(1.,.95,.8)*pow(edge,4.)*1.2;
+    vec3 A=texture2D(tA,ua).rgb;
+    vec3 col=A;
+    if(uP>.001){ vec3 B=texture2D(tB,ub).rgb; float nz=fbm(vUv*vec2(uAsp,1.)*2.4+vec2(t*.03,-t*.02)); float th=uP*1.3-.15; float mask=smoothstep(nz-.03,nz+.03,th); float edge=exp(-pow((th-nz)/.035,2.))*step(uP,.999);
+      col=mix(A,B,mask); col+=vec3(1.,.66,.25)*edge*1.6+vec3(1.,.95,.8)*pow(edge,4.)*1.2; }
     col*=1.+uBurst*.25;
     float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.08);col*=vec3(1.03,.99,.94);
     vec2 q=vUv-.5;float vig=1.-dot(q*vec2(1.1,1.3),q*vec2(1.1,1.3))*1.15;col*=clamp(vig,0.,1.);
@@ -726,6 +736,24 @@ const dust=(function(){ const n=MOBILE()?320:650, p=new Float32Array(n*3), s=new
       vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=aS*uPix*(1.+uBurst)*(40./-mv.z);gl_Position=projectionMatrix*mv;vA=(.35+.65*pow(.5+.5*sin(uTime*1.7+aPh*3.),2.))*smoothstep(-30.,-8.,p.z+0.)*.9;}`,
     fragmentShader:'varying float vA;void main(){float d=length(gl_PointCoord-.5);float g=smoothstep(.5,0.,d);gl_FragColor=vec4(vec3(1.,.82,.5)*(1.+g),g*g*vA);}'});
   const pts=new THREE.Points(g,m); pts.frustumCulled=false; scene.add(pts); return m; })();
+
+/* ---- the river of A2 milk, flowing through the promise scene ---- */
+const milkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:{value:0},uVis:{value:0}},
+  vertexShader:'varying vec2 vUv;uniform float uTime;void main(){vUv=uv;vec3 p=position;p.y+=sin(uv.x*8.+uTime*1.6)*.04+sin(uv.y*10.+uTime*2.)*.02;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader:`varying vec2 vUv;uniform float uTime;uniform float uVis;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  void main(){float fl=n(vec2(vUv.x*3.-uTime*.9,vUv.y*3.))*.55+n(vec2(vUv.x*9.-uTime*1.7,vUv.y*7.))*.3+n(vec2(vUv.x*22.-uTime*2.8,vUv.y*14.))*.15;
+    vec3 c=vec3(.97,.92,.83)*(.55+.4*fl);float sw=pow(.5+.5*sin(vUv.y*9.+fl*6.-uTime*.9),6.);c+=vec3(1.,.95,.85)*sw*.2;
+    float gl=n(vec2(vUv.x*70.-uTime*3.5,vUv.y*30.));c+=vec3(1.,.82,.45)*pow(max(0.,gl-.78)*4.5,3.)*1.3;
+    float edge=smoothstep(0.,.22,vUv.y)*smoothstep(1.,.78,vUv.y);c=mix(vec3(1.,.74,.36),c,edge);
+    gl_FragColor=vec4(c,(.3+.62*edge)*uVis*smoothstep(0.,.05,vUv.x));}`});
+(function(){ const curve=new THREE.CatmullRomCurve3([[-15,-5.6,-5],[-7,-5.3,-10],[1,-5,-17],[-3,-4.7,-27],[5,-4.4,-38],[1,-4.1,-52],[7,-3.8,-70]].map(a=>new THREE.Vector3(...a)));
+  const N=260,pos=[],uv=[],idx=[],L=curve.getLength();
+  for(let i=0;i<=N;i++){ const t=i/N,p=curve.getPointAt(t),tg=curve.getTangentAt(t); const nx=-tg.z,nz=tg.x; const w=4.6-2.6*t;
+    pos.push(p.x+nx*w/2,p.y,p.z+nz*w/2, p.x-nx*w/2,p.y,p.z-nz*w/2); uv.push(t*L/4,0, t*L/4,1); if(i<N){ const a=i*2; idx.push(a,a+1,a+2,a+1,a+3,a+2); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx);
+  const m=new THREE.Mesh(g,milkMat); m.frustumCulled=false; scene.add(m); })();
 
 /* ---- broom riders flying through the scenes ---- */
 const RIDERS=[
@@ -774,6 +802,7 @@ function frame(){
   SCN.forEach((k,i)=>{ pump(k,i===a||(i===b&&f>.3)); if(i>a&&i<=a+2&&k.v.preload!=='auto') k.v.preload='auto'; });
   const u=bgMat.uniforms; u.tA.value=texOf(A); u.tB.value=p>0?texOf(B):u.tA.value; u.aA.value=A.asp; u.aB.value=B.asp; u.uP.value=pe; u.uTime.value=t; u.uMouse.value.set(smx,smy); u.uBurst.value=burst;
   camera.position.set(smx*.6,smy*.4,0); camera.lookAt(smx*.2,smy*.15,-20);
+  milkMat.uniforms.uTime.value=t; milkMat.uniforms.uVis.value+=(Math.max(0,1-Math.abs(ss-5)*1.4)-milkMat.uniforms.uVis.value)*.08;
   burst+=(0-burst)*.03; dust.uniforms.uTime.value=t; dust.uniforms.uScroll.value=scrollAcc; dust.uniforms.uBurst.value=burst;
   riderObjs.forEach(o=>{ o.boost*=.97; o.t+=dt*(1+o.boost*2.5); flight(o,o.t,_rp); flight(o,o.t+.06,_rn);
     const a2=o.sp.userData.a; if(a2){ const sc=1.75; o.sp.scale.set(sc*a2,sc,1); }
