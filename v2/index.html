@@ -327,9 +327,14 @@ nav.links,#bagbtn,.vswitch{background:rgba(14,9,5,.82)!important}
 .fx.hot>.edge{animation:spinedge 2.4s linear infinite!important;opacity:1}
 .btn.solid,.seal::after,em .ch,h2 em .ch,.brand img,.count strong,.door-picker button i,.vow svg circle,.rail a.on{animation:none!important}
 .fx{will-change:auto}
+
+/* transparent gold logo */
+.ld-logo{border-radius:0!important;box-shadow:none!important;width:min(380px,74vw)!important;filter:drop-shadow(0 10px 40px rgba(233,184,92,.35))}
+.brand img{border-radius:0!important;box-shadow:none!important;width:46px!important;height:46px!important;animation:none!important;filter:drop-shadow(0 2px 10px rgba(233,184,92,.45))}
+footer .flogo img{border-radius:0!important;width:min(300px,70vw)!important}
 </style>
 
-<div id="loader"><div class="ld"><img class="ld-logo" src="../logo.jpg" alt="Churn Story" width="900" height="591"><div class="lcount" id="lcount">0</div><p>Once upon a scoop…</p><div class="bar"><i id="ldbar"></i></div>
+<div id="loader"><div class="ld"><img class="ld-logo" src="../logo.png" alt="Churn Story" width="1000" height="651"><div class="lcount" id="lcount">0</div><p>Once upon a scoop…</p><div class="bar"><i id="ldbar"></i></div>
 <button type="button" id="enter" class="hold" disabled><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="trk"/><circle cx="60" cy="60" r="54" class="prg" id="holdring"/></svg><span id="holdtxt">Opening the book</span></button></div></div>
 <canvas id="world" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div id="vlayer" aria-hidden="true"></div><div class="vignette"></div><div class="grain"></div><div class="glow" id="glow"></div>
@@ -471,7 +476,7 @@ nav.links,#bagbtn,.vswitch{background:rgba(14,9,5,.82)!important}
 <div id="bagfoot"><form id="bagform" novalidate style="display:grid;gap:12px"><div class="row2"><div class="field"><label class="label" for="rname">Name</label><input type="text" id="rname" autocomplete="name" placeholder="Your name"></div><div class="field"><label class="label" for="rphone">Phone</label><input type="tel" id="rphone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div></div><div class="err" id="rerr" role="alert"></div><button class="btn solid" type="submit" style="justify-content:center">Reserve my keepsakes</button></form></div></aside>
 <footer>
   <div class="wrap">
-    <a href="#hero" class="flogo"><img src="../logo.jpg" alt="Churn Story — Indulge in what magic tastes like" width="900" height="591"></a>
+    <a href="#hero" class="flogo"><img src="../logo.png" alt="Churn Story — Indulge in what magic tastes like" width="1000" height="651"></a>
     <span>Hyderabad · Low GI · No refined sugar · No artificial flavours</span>
     <a href="https://www.instagram.com/churn_story/" target="_blank" rel="noopener">Instagram @churn_story ↗</a>
   </div>
